@@ -5,6 +5,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '20 15 * * *'
+
+concurrency:
+  group: saleshoka-workers
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -22,10 +28,21 @@ jobs:
           node-version: 22
           cache: npm
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Render verified metadata
+        run: python phase1/render.py --apply
+
+      - name: Check current main before deployment
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+
       - name: Install dependencies
         run: npm ci
 
       - name: Deploy
+        if: github.event_name != 'schedule' || vars.PHASE1_SCHEDULE_DEPLOY == 'true'
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
