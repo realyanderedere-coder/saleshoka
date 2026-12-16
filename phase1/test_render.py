@@ -12,7 +12,7 @@ class Test(unittest.TestCase):
         self.c['offers']=[self.a]
     def test_pages(self):
         for p in PAGES:
-            src=Path(p).read_text(encoding='utf8')
+            src=MARK.sub('',Path(p).read_text(encoding='utf8'))
             out,ids=render(src,self.c,self.n)
             self.assertEqual(render(out,self.c,self.n)[0],out)
             self.assertEqual(MARK.sub('',out),src)

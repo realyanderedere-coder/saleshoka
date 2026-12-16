@@ -1,0 +1,18 @@
+[data-compare],.compare-bar{font:normal .8rem/1.65 "Noto Sans JP",sans-serif;color:#344b60}
+[data-compare]{margin-top:14px;border-top:1px solid #d9dedf;padding-top:12px;min-width:0;overflow-wrap:anywhere}
+[data-compare] strong{color:#102b45}
+[data-compare] summary,[data-compare] button,.compare-bar button,.compare-bar label{cursor:pointer;color:#173f61;min-height:40px;padding:9px 0;font:inherit}
+[data-compare] summary{font-weight:700}
+[data-compare] button,.compare-bar button{background:transparent;border:none;text-decoration:underline;text-underline-offset:3px}
+[data-compare] p{font:inherit;margin:0 0 10px}
+[data-compare] fieldset{display:grid;grid-template-columns:1fr 1.6fr 1.5fr;gap:5px;min-width:0;margin:6px 0;padding:6px;border:1px solid #ccd4db}
+[data-compare] label{min-width:0;font-size:.69rem}
+[data-compare] input,[data-compare] textarea{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #99aab8;padding:5px 2px;font:16px sans-serif;background:white;color:#102b45}
+[data-compare] output:not(:empty){display:block;white-space:pre-line;background:#f4f5f3;padding:9px}
+[data-compare] [role=status]{display:block}
+[data-compare] textarea{height:8em}
+.compare-bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-bottom:14px}
+.compare-bar button[aria-pressed=true]{font-weight:700;color:#963a12}
+.book-grid .book[hidden],[data-compare] [hidden]{display:none!important}
+.book-grid .book-info,.book-grid .book .body{min-width:0}
+.book-grid .book{scroll-margin-top:90px}

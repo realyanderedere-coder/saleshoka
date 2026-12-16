@@ -75,10 +75,18 @@ def render(src,cfg,now):
         if record and ids[asin] not in record['hashes']:
             record=None
         pos=link.start()
-        return s[:pos]+stamp(record,now)+s[pos:]
+        meta=dict((record or {}).get('compare',{}))
+        if meta.get('through','') < now.date().isoformat():
+            meta={}
+        data=escape(json.dumps(meta,ensure_ascii=False))
+        tools=block(f'<div hidden id="book-{asin}" data-compare="{data}"></div>')
+        end=s.index('</a>',pos)+4
+        return s[:pos]+stamp(record,now)+s[pos:end]+tools+s[end:]
     out=CARD.sub(card,src)
     if out.count('</main>')!=1:
         raise ValueError('Review template before rendering')
+    if ids:
+        out=out.replace('</head>',block('<link rel="stylesheet" href="/compare.css"><script defer src="/compare.js"></script>')+'</head>')
     return out.replace('</main>',banner(cfg,now)+'</main>'),ids
 
 def main():

@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {estimate,select}=require('../public/compare.js');
+assert.deepEqual(estimate([[25,77,1],[1,435,137]]),{count:26,price:2360,points:162,net:2198,unit:2198/26});
+assert.equal(estimate([[1,0,0]]).price,0);
+for(const row of [[],[[0,1,0]],[[1,-1,0]],[[1,2,3]],[[1,1.5,0]],[[1,NaN,0]]]) assert.equal(estimate(row),null);
+const a={meta:{publisher:'A',plus:true,edition:'bundle'},unit:80},b={meta:{publisher:'B',edition:'part'},unit:50},c={meta:{}};
+const all=[a,c,b];
+assert.deepEqual(select(all,{plus:true,parts:true}),[c]);
+assert.deepEqual(select(all,{bundle:true}),[c,b]);
+assert.deepEqual(select(all,{publisher:'B'}),[b]);
+assert.deepEqual(select(all,{sort:true}),[b,a,c]);
+assert.deepEqual(select(all,{}),[a,c,b]);
+console.log('comparison checks passed');

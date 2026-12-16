@@ -2,6 +2,13 @@
   "kindle_name": "Kindle+（旧Kindle Unlimited）",
   "cards": {
     "B00IKBN7OW": {
+      "compare": {
+        "publisher": "徳間書店",
+        "edition": "regular",
+        "ranges": [[1,25],[26,26]],
+        "source_url": "https://premium.gamepedia.jp/kindle/kindlesales/20157",
+        "through": "2027-01-12"
+      },
       "source": "きんとく",
       "source_updated_at": "2026-12-17T01:01:00+09:00",
       "hashes": [
