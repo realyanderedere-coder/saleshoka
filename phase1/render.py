@@ -61,7 +61,15 @@ def render(src,cfg,now):
     ids={}
     def card(m):
         s=m[0]
-        links=list(CTA.finditer(s))
+        # Keep the primary ASIN unique. Allow one verified set in the generated block.
+        primary = re.sub(r'<!--phase-a-->.*?<!--/phase-a-->', '', s, flags=re.S)
+        links=list(CTA.finditer(primary))
+        all_links=list(CTA.finditer(s))
+        if len(all_links) != len(links):
+            if (len(links)!=1 or len(all_links)!=2 or all_links[0][1]!=links[0][1]
+                    or all_links[1][1]==links[0][1] or not s[all_links[1].end():].startswith('全巻セットを確認</a>')):
+                raise ValueError('Invalid set CTA')
+        links=all_links[:len(links)]
         if not links and '終了' in s and 'amazon.co.jp/' not in s:
             return s
         if len(links)!=1:
