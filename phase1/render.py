@@ -97,6 +97,122 @@ def render(src,cfg,now):
         out=out.replace('</head>',block('<link rel="stylesheet" href="/compare.css"><script defer src="/compare.js"></script>')+'</head>')
     return out.replace('</main>',banner(cfg,now)+'</main>'),ids
 
+DAILY = re.compile(r'<!--daily-->.*?<!--/daily-->', re.S)
+EMPTY = '現在、掲載条件を確認できたセールはありません。最新の価格は販売元でご確認ください。'
+
+
+def daily(rows, now, home):
+    seen = set()
+    cards = []
+    pending = False
+    for row in rows:
+        asin = row['asin']
+        if not re.fullmatch('[A-Z0-9]{10}', asin) or asin in seen:
+            raise ValueError('Invalid or duplicate ASIN')
+        seen.add(asin)
+        if row.get('publish') is not True:
+            continue
+        for key in ('price', 'base', 'points', 'volume'):
+            value = row.get(key)
+            if value is not None and (type(value) is not int or value < 0):
+                raise ValueError('Invalid '+key)
+        if not row.get('volume') or row.get('base') == 0:
+            raise ValueError('Invalid volume or base')
+        if row.get('end_time') and not row.get('end_date'):
+            raise ValueError('Missing end date')
+        if not row.get('end_date'):
+            pending = True
+            continue
+        day = datetime.strptime(row['end_date'], '%Y-%m-%d').replace(tzinfo=JST)
+        clock = row.get('end_time')
+        end = (datetime.strptime(row['end_date']+' '+clock, '%Y-%m-%d %H:%M').replace(tzinfo=JST)
+               if clock else day+timedelta(days=1))
+        checked = date(row['checked_at']) if row.get('checked_at') else None
+        if checked and (checked >= end or checked > now):
+            raise ValueError('Invalid observation time')
+        if now >= end:
+            continue
+        source = urlsplit(row.get('source_url') or '')
+        if (row.get('verified') is not True or row.get('price') is None or not checked
+                or source.scheme != 'https' or not source.hostname or 'tag' in parse_qs(source.query)):
+            pending = True
+            continue
+        if row.get('source_updated_at') and date(row['source_updated_at']) > checked:
+            raise ValueError('Source postdates check')
+        price, base = row['price'], row.get('base')
+        if base is not None and price > base:
+            raise ValueError('Price exceeds base')
+        rate = round(100*(base-price)/base, 1) if base else None
+        if row.get('discount', rate) != rate:
+            raise ValueError('Discount mismatch')
+        compare = f'比較価格{base}円・約{rate:.1f}%OFF' if base else '比較価格未確認'
+        points = 'ポイント未確認' if row.get('points') is None else str(row['points'])+'ポイント'
+        until = day.strftime('%Y/%m/%d') + (' '+clock+' JST' if clock else '（終了時刻未確認）')
+        art, topic, body, by, desc, button = (
+            ('book-art','topic','book-info','author','reason','action') if home
+            else ('art','genre','body','byline','blurb','button'))
+        info = dict(row.get('compare') or {})
+        if info and (not info.get('source_url') or info.get('through','') < now.date().isoformat()):
+            info = {}
+        info['publisher'] = row['publisher']
+        meta = escape(json.dumps(info,ensure_ascii=False))
+        title = escape(row['title']) + f' 第{row["volume"]}巻'
+        series = '<p><a href="/series/historie"><u>作品紹介とセール履歴</u></a></p>' if asin=='B009KYCHCG' else ''
+        cards.append(f'''<template data-until="{end.isoformat()}">
+<article class="book daily"><div class="{art}" style="height:auto"><span class="{topic}">{escape(row['topic'])}</span></div>
+<div class="{body}"><h3>{title}</h3><div class="{by}">{escape(row['author'])}／{escape(row['publisher'])}</div>
+<p class="{desc}">{escape(row['reason'])}</p>
+<div class="price-row"><strong class="price">Kindle版 購入{price}円</strong></div>
+<p class="price-note">{compare}・{points}<br>フェア終了日 {until}<br>
+<a href="{escape(row['source_url'])}"><u>フェア情報</u></a>を確認 {checked:%Y/%m/%d %H:%M} JST</p>
+{series}<a class="{button}" href="https://www.amazon.co.jp/dp/{asin}?tag=saleshoka-22" target="_blank" rel="sponsored nofollow noopener">第{row['volume']}巻を確認</a>
+<div hidden id="book-{asin}" data-compare="{meta}"></div></div></article>
+</template>''')
+    note = '<p>価格・掲載条件の確認待ちのため、掲載を保留している作品があります。</p>' if pending else ''
+    if not cards:
+        return note+'<p>'+EMPTY+'</p>'
+    return (note+'<p data-empty>掲載条件を確認できません。価格は販売元でご確認ください。</p>'
+            +'<div class="book-grid" data-daily>'+ '\n'.join(cards)+'</div>'
+            +'<script defer src="/daily.js"></script>')
+
+
+def generate(src, cfg, now, home):
+    if len(DAILY.findall(src)) != 1:
+        raise ValueError('Missing or duplicate daily slot')
+    shell = DAILY.sub('<!--daily--><!--/daily-->', src)
+    if 'amazon.co.jp/dp/' in shell or CARD.search(shell) or re.search(r'購入[0-9,]+円|Kindle版[0-9,]+円', shell):
+        raise ValueError('Book outside managed slot')
+    out, _ = render(shell, cfg, now)
+    body = daily(cfg['daily'], now, home)
+    ids = CTA.findall(body)
+    if len(ids) != body.count('<article ') or len(ids) != len(set(ids)):
+        raise ValueError('Invalid daily CTA')
+    if ids:
+        out = out.replace('</head>',block('<link rel="stylesheet" href="/compare.css">')+'</head>')
+        body += '<script defer src="/compare.js"></script>'
+    result = out.replace('<!--/daily-->',body+'<!--/daily-->')
+    return result, {m[1]:hashlib.sha256(m[0].encode()).hexdigest()
+                    for m in re.finditer(r'<article class="book daily">.*?/dp/([A-Z0-9]{10}).*?</article>', body, re.S)}
+
+
+def validate_pair(pages):
+    signatures = []
+    for page in pages:
+        cards = re.findall(r'<template data-until="([^"]+)">(.*?)</template>',page,re.S)
+        signature = []
+        for until, card in cards:
+            links = CTA.findall(card)
+            if len(links)!=1 or 'rel="sponsored nofollow noopener"' not in card:
+                raise ValueError('Invalid daily CTA or tag')
+            signature.append((links[0], until, re.sub('<[^>]+>', '', card)))
+        if len(signature)!=page.count('<article class="book daily">'):
+            raise ValueError('Unmanaged daily card')
+        signatures.append(signature)
+    if signatures[0] != signatures[1]:
+        raise ValueError('Daily content mismatch')
+
+
+
 def main():
     cli=argparse.ArgumentParser()
     cli.add_argument('--apply',action='store_true')
@@ -107,15 +223,12 @@ def main():
     results={}
     for p in PAGES:
         src=Path(p).read_text(encoding='utf8')
-        out,ids=render(src,cfg,now)
+        out,ids=generate(src,cfg,now,p==PAGES[0])
         results[p]=(out,ids)
         print(p,ids if args.hashes else len(ids))
-    if set(results[PAGES[0]][1])!=set(results[PAGES[1]][1]):
-        raise ValueError('ASIN mismatch')
-    for p,(out,ids) in results.items():
-        for asin,h in ids.items():
-            if h not in cfg['cards'].get(asin,{}).get('hashes',[]):
-                print('::warning::No matching observation for '+asin+' in '+p)
+    validate_pair([results[p][0] for p in PAGES])
+    if cfg.get('cards') or json.loads(Path('data/phase-a.json').read_text(encoding='utf8')):
+        raise ValueError('Legacy references: migrate active books to config.daily')
     if args.apply:
         for p,(out,_) in results.items():
             Path(p).write_text(out,encoding='utf8',newline='\n')

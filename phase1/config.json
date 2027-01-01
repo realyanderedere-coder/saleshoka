@@ -1,21 +1,45 @@
 {
   "kindle_name": "Kindle+（旧Kindle Unlimited）",
-  "cards": {
-    "B00IKBN7OW": {
-      "compare": {
-        "publisher": "徳間書店",
-        "edition": "regular",
-        "ranges": [[1,25],[26,26]],
-        "source_url": "https://premium.gamepedia.jp/kindle/kindlesales/20157",
-        "through": "2027-01-12"
-      },
-      "source": "きんとく",
-      "source_updated_at": "2026-12-19T18:23:00+09:00",
-      "hashes": [
-        "96dbe6c2e8d67e5a3e8d7938b5f808be30c4e7010937426cbb39dddd18d989e7",
-        "223a526aa287e72b4713577185d68d4076840daf5df63eb57aecad27d8283814"
-      ]
+  "cards": {},
+  "offers": [],
+  "daily": [
+    {
+      "asin": "B009KYCHCG",
+      "title": "ヒストリエ",
+      "author": "岩明均",
+      "publisher": "講談社",
+      "volume": 1,
+      "base": 979,
+      "price": 44,
+      "points": null,
+      "checked_at": "2027-01-01T16:43:12+09:00",
+      "source_updated_at": "2027-01-01T13:26:00+09:00",
+      "end_date": "2027-01-04",
+      "end_time": null,
+      "source_url": "https://premium.gamepedia.jp/kindle/kindlesales/20291",
+      "verified": true,
+      "publish": true,
+      "topic": "古代の図書室",
+      "reason": "戦場より先に、図書室に注目したい。エウメネスが知識を手に入れる喜びを知ると、故郷を離れても彼に残るものが見えてきます。"
+    },
+    {
+      "asin": "B00CE3T8IQ",
+      "title": "シドニアの騎士",
+      "author": "弐瓶勉",
+      "publisher": "講談社",
+      "volume": 1,
+      "base": 792,
+      "price": 44,
+      "points": null,
+      "checked_at": "2027-01-01T16:43:12+09:00",
+      "source_updated_at": "2027-01-01T13:27:00+09:00",
+      "end_date": "2027-01-04",
+      "end_time": null,
+      "source_url": "https://premium.gamepedia.jp/kindle/kindlesales/20291",
+      "verified": true,
+      "publish": true,
+      "topic": "宇宙船で暮らす",
+      "reason": "巨大な宇宙船の地下から出てきた少年にとって、食事も住まいも驚きの連続。戦闘の合間の暮らしから、人類が変えてきたものを探せます。"
     }
-  },
-  "offers": []
+  ]
 }

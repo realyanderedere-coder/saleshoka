@@ -99,7 +99,18 @@
         catch {fallback.hidden=false;fallback.value=text;fallback.select();status.textContent='選択した文章をコピーしてください';}
       };
     }
-    if (items.length>1) {
+    grid.addEventListener('daily-expired', () => {
+      for (let i=items.length-1; i>=0; i--)
+        if (!items[i].card.isConnected) items.splice(i,1);
+      // A filter can refer to an expired publisher. Rebuild controls for survivors.
+      bar.remove();
+      for (const key of Object.keys(filters)) delete filters[key];
+      update();
+      buildBar();
+    });
+    function buildBar() {
+      bar.replaceChildren();
+      if (items.length<2) return;
       const publishers=[...new Set(items.map(i=>i.meta.publisher).filter(Boolean))];
       if (publishers.length>1) {
         for(const name of ['',...publishers]) {
@@ -125,6 +136,7 @@
       count=el(bar,'span');count.setAttribute('role','status');
       grid.before(bar);update();
     }
+    buildBar();
   }
   if (/^#book-[A-Z0-9]{10}$/.test(location.hash))
     document.getElementById(location.hash.slice(1))?.closest('article')?.scrollIntoView();

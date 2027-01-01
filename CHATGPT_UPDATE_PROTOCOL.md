@@ -15,7 +15,7 @@
 
 ## 更新・公開・完了
 
-1. 正本 `realyanderedere-coder/saleshoka` の最新 `main` から `public/index.html` と `public/sales/current.html` を取得し、必要な掲載箇所だけを更新する。既存デザイン、ナビゲーション、canonical、robots、記事・固定ページ、ガイド、編集棚、ポリシー、サイト基盤、Cloudflare・Actions・Wrangler設定を日次変更の対象から外す。旧WebsitePublisherのURL、loader、widget、hostname shim、debugコードを混入させない。
+1. 正本 `realyanderedere-coder/saleshoka` の最新 `main` で `phase1/config.json` の daily を更新する。`phase1/README.md` に従い配信用コピーで生成した `public/index.html` と `public/sales/current.html` を照合する。既存デザイン、ナビゲーション、canonical、robots、記事・固定ページ、ガイド、編集棚、ポリシー、サイト基盤、Cloudflare・Actions・Wrangler設定を日次変更の対象から外す。旧WebsitePublisherのURL、loader、widget、hostname shim、debugコードを混入させない。
 2. 両ページの日付、掲載作品、条件・割引計算、期限、書影、CTAとASIN・タグ・属性、HTML構造、対象外の差分を照合する。公開前に承認範囲と `main` の最新状態を再確認する。公開権限のある日次更新は `Update sales content YYYY-MM-DD` で `main` に反映する。
 3. 対象コミットの `Deploy to Cloudflare Workers` の成功を確認し、[ホーム](https://saleshoka.saleshoka.workers.dev/)と[セール一覧](https://saleshoka.saleshoka.workers.dev/sales/current.html)で内容、書影、主要リンクを照合する。可能な環境ではスマートフォン幅でも確認する。失敗・未確認の工程を報告する。
 4. 公開確認後、掲載作品、価格、確認済みの終了日、短い紹介文、実際のサイトURLを含むX草案を作成する。書影を添付する場合は確認済みの対象巻画像を使う。既存の `npm run x:queue` は草案確認の補助。実投稿は別途承認後に行う。
